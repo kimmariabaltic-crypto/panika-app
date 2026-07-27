@@ -109,6 +109,12 @@
   .folder .fcount{ font-size:11px; color:var(--ink-soft); }
   .folder.pulse{ animation: pulse .8s ease; }
   @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(167,139,250,0); transform:scale(1);} 35%{box-shadow:0 0 22px 4px rgba(167,139,250,0.45); transform:scale(1.035);} 100%{box-shadow:0 0 0 0 rgba(167,139,250,0); transform:scale(1);} }
+  .folder-add{ border:1px dashed var(--line-strong); background: transparent !important; }
+  .folder-add:active{ background: rgba(255,255,255,0.03) !important; }
+
+  .color-row{ display:flex; flex-wrap:wrap; gap:11px; }
+  .color-swatch{ width:32px; height:32px; border-radius:50%; cursor:pointer; border:2px solid transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15); }
+  .color-swatch.active{ border-color:#fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 0 14px currentColor; }
 
   .recent-item{ display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid var(--line); }
   .recent-item:last-child{ border-bottom:none; }
@@ -136,6 +142,14 @@
   .tp{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ink-soft); background: rgba(255,255,255,0.03); border:1px solid var(--line); border-radius:7px; padding:4px 8px; }
   .tp b{ color:var(--ink); }
   .trend-disclaimer{ font-size:11.5px; color:var(--ink-dim); margin-top:14px; line-height:1.5; }
+  .add-value-btn{
+    display:flex; align-items:center; gap:5px; flex-shrink:0; border:none; cursor:pointer;
+    background: var(--surface-strong); border:1px solid var(--line-strong); color:var(--ink);
+    font-size:11.5px; font-weight:600; padding:8px 12px; border-radius:100px;
+  }
+  .trend-empty{ padding: 28px 10px; text-align:center; font-size:12.5px; color:var(--ink-dim); }
+  .chip-add{ background: transparent; border:1px dashed var(--line-strong); display:flex; align-items:center; gap:5px; }
+  .chip-add svg{ width:12px; height:12px; }
 
   .sched-item{ background:var(--surface); border:1px solid var(--line); border-radius:15px; padding:13px 14px; display:flex; align-items:center; gap:13px; margin-bottom:10px; }
   .sched-date{ text-align:center; min-width:44px; padding:7px 3px; border-radius:9px; background: rgba(167,139,250,0.12); border:1px solid var(--c-neuro-line); flex-shrink:0; }
@@ -210,12 +224,12 @@
 <div class="content">
 
   <div class="screen-pane active" id="pane-home">
-    <div class="greet"><h1>Привет 👋</h1><p>Сегодня всё под контролем. Пока что.</p></div>
+    <div class="greet"><h1>Привет 👋</h1><p id="homeGreetSub">Сегодня всё под контролем. Пока что.</p></div>
 
     <input type="file" id="fileInput" accept="image/*,application/pdf" style="display:none" onchange="handleFile(event)">
     <div class="upload-card" onclick="document.getElementById('fileInput').click()">
       <div class="upload-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4v12M6 10l6-6 6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 18v1a2 2 0 002 2h12a2 2 0 002-2v-1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div>
-      <div><div class="t1">Добавить документ</div><div class="t2">Фото, скан или PDF из галереи</div></div>
+      <div><div class="t1">Добавить документ</div><div class="t2">Разложим по врачам сами, вам не придётся выбирать</div></div>
     </div>
 
     <div class="sec-title">Разделы по врачам</div>
@@ -226,23 +240,30 @@
   </div>
 
   <div class="screen-pane" id="pane-trends">
-    <div class="greet"><h1>Динамика</h1><p>Один результат — случайность. Несколько — уже тенденция.</p></div>
+    <div class="greet"><h1>Динамика</h1><p id="trendsGreetSub">Один результат — случайность. Несколько — уже тенденция.</p></div>
     <div class="chip-scroll" id="chipRow"></div>
     <div class="trend-card">
-      <div id="trendSummary"></div>
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+        <div id="trendSummary" style="flex:1;"></div>
+        <button class="add-value-btn" onclick="openAddValue()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          Внести
+        </button>
+      </div>
       <svg id="trendChart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
+      <div class="trend-empty" id="trendEmpty" style="display:none;">Пока нечего показывать — и это, между прочим, хорошая новость.</div>
       <div class="tp-row" id="trendPoints"></div>
     </div>
-    <div class="trend-disclaimer">Это демонстрационные данные — раздел показывает, как будет выглядеть график, когда появятся ваши повторные анализы.</div>
+    <div class="trend-disclaimer">Готовые категории (ТТГ, холестерин, глюкоза, витамин D) — просто чтобы не думать, куда заносить. Значения в них появятся только когда вы сами их внесёте. Можно и что-то своё завести.</div>
   </div>
 
   <div class="screen-pane" id="pane-sched">
-    <div class="greet"><h1>Расписание</h1><p>Приёмы и напоминания. Паника — по плану, не спонтанно.</p></div>
+    <div class="greet"><h1>Расписание</h1><p id="schedGreetSub">Приёмы и напоминания. Паника — по плану, не спонтанно.</p></div>
     <div id="schedList"></div>
   </div>
 
   <div class="screen-pane" id="pane-settings">
-    <div class="greet"><h1>Настройки</h1><p>Тонкая настройка тревожности.</p></div>
+    <div class="greet"><h1>Настройки</h1><p id="settingsGreetSub">Тонкая настройка тревожности.</p></div>
 
     <div class="set-item">
       <div><div class="st">Уведомления о приёмах</div><div class="ss" id="notifStatus">Пока выключены</div></div>
@@ -256,12 +277,19 @@
       </div>
     </div>
     <div class="set-item">
-      <div><div class="st">Напоминать дышать</div><div class="ss">Раз в день, между делом</div></div>
+      <div><div class="st">Напоминать дышать</div><div class="ss">Раз в день, ни с того ни с сего</div></div>
       <div class="toggle" id="breatheToggle" onclick="this.classList.toggle('on'); saveSettingsUI();"><div class="knob"></div></div>
     </div>
 
-    <div class="sec-title" style="margin-top:26px;">Данные</div>
+    <div class="sec-title" style="margin-top:26px;">Свои разделы</div>
+    <div id="customSpecList"></div>
+
+    <div class="sec-title" style="margin-top:26px;">Свои показатели</div>
+    <div id="customIndicatorList"></div>
+
+    <div class="sec-title" style="margin-top:26px;">Где живут ваши данные</div>
     <div class="trend-disclaimer" style="margin-bottom:10px;">Всё хранится локально на этом устройстве, в этом браузере. Ничего не отправляется на сервер — а значит, при смене телефона или очистке данных браузера всё исчезнет. Для надёжного хранения в будущем понадобится облако.</div>
+    <div class="trend-disclaimer" style="margin-bottom:10px;">Если вдруг захочется начать паниковать с чистого листа:</div>
     <button class="danger-btn" onclick="resetAllData()">Очистить все данные</button>
   </div>
 
@@ -301,11 +329,52 @@
   </div>
 </div>
 
+<!-- New specialty modal -->
+<div class="modal-backdrop" id="newSpecModalBackdrop">
+  <div class="modal">
+    <h3>Новый раздел</h3>
+    <div class="sub">Например: Офтальмолог, Дерматолог, ЛОР — тот самый врач, который наверняка скоро понадобится</div>
+    <div class="field"><label>Название</label><input type="text" id="newSpecName" placeholder="Название специальности" maxlength="28"></div>
+    <div class="field"><label>Цвет раздела</label><div class="color-row" id="colorRow"></div></div>
+    <button class="btn-sm" onclick="confirmNewSpecialty()">Создать раздел</button>
+    <button class="btn-outline" onclick="closeNewSpecialty()">Отмена</button>
+  </div>
+</div>
+
+<!-- Add value to indicator modal -->
+<div class="modal-backdrop" id="addValueModalBackdrop">
+  <div class="modal">
+    <h3 id="addValueTitle">Новое значение</h3>
+    <div class="sub">Только что из лаборатории? Заносим, пока не забыли</div>
+    <div class="field"><label>Дата анализа</label><input type="date" id="valDate"></div>
+    <div class="field"><label>Значение (<span id="valUnit"></span>)</label><input type="number" step="any" id="valNumber" placeholder="Например, 2.4"></div>
+    <button class="btn-sm" onclick="confirmAddValue()">Добавить значение</button>
+    <button class="btn-outline" onclick="closeAddValue()">Отмена</button>
+  </div>
+</div>
+
+<!-- New indicator modal -->
+<div class="modal-backdrop" id="newIndicatorModalBackdrop">
+  <div class="modal">
+    <h3>Свой показатель</h3>
+    <div class="sub">Ещё один показатель, за которым можно последить. Мы не осуждаем — железо, B12, СОЭ, что угодно</div>
+    <div class="field"><label>Название</label><input type="text" id="indName" placeholder="Например, Железо" maxlength="28"></div>
+    <div class="field"><label>Единица измерения</label><input type="text" id="indUnit" placeholder="Например, мкмоль/л" maxlength="12"></div>
+    <div style="display:flex; gap:10px;">
+      <div class="field" style="flex:1;"><label>Норма от</label><input type="number" step="any" id="indLo" placeholder="0"></div>
+      <div class="field" style="flex:1;"><label>Норма до</label><input type="number" step="any" id="indHi" placeholder="100"></div>
+    </div>
+    <div class="field"><label>Цвет</label><div class="color-row" id="indColorRow"></div></div>
+    <button class="btn-sm" onclick="confirmNewIndicator()">Создать показатель</button>
+    <button class="btn-outline" onclick="closeNewIndicator()">Отмена</button>
+  </div>
+</div>
+
 <!-- Add appointment modal -->
 <div class="modal-backdrop" id="apptModalBackdrop">
   <div class="modal">
     <h3>Новый приём</h3>
-    <div class="sub">Добавьте визит к врачу в расписание</div>
+    <div class="sub">Ещё один повод понервничать заранее — но хотя бы по плану</div>
     <div class="field"><label>Специальность</label>
       <select id="fSpec">
         <option>Терапевт</option><option>Кардиолог</option><option>Эндокринолог</option>
@@ -351,6 +420,20 @@ const ICONS = {
   gastro: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M8 3c0 4-4 4-4 9a8 8 0 0016 0c0-3-2-4-2-7" stroke-width="1.7" stroke="currentColor"/></svg>',
   general: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 2h6M12 2v6M8 8h8l3 12H5L8 8z" stroke-width="1.7" stroke="currentColor" stroke-linejoin="round"/></svg>'
 };
+const CUSTOM_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="17" rx="2" stroke-width="1.6" stroke="currentColor"/><path d="M9 3h6v3H9z" stroke-width="1.6" stroke="currentColor"/><path d="M8 12h8M8 16h5" stroke-width="1.6" stroke="currentColor" stroke-linecap="round"/></svg>';
+const PLUS_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const CUSTOM_PALETTE = ['#4CE0F2','#FF63D3','#C9FF5E','#A78BFA','#7C5CFC','#FFB86B','#6BFFB8','#FF6B6B'];
+
+function getAllSpecialties(){
+  const merged = {};
+  Object.entries(SPECIALTIES_META).forEach(([k,v]) => merged[k]=v);
+  (STATE.customSpecialties||[]).forEach(cs => { merged[cs.key] = { name: cs.name, custom:true, color: cs.color }; });
+  return merged;
+}
+function specBg(s){ return s.custom ? s.color+'22' : s.bg; }
+function specFg(s){ return s.custom ? s.color : s.fg; }
+function specIconFor(key, s){ return s.custom ? CUSTOM_ICON : ICONS[key]; }
+
 const KEYWORD_MAP = {
   cardio: ['экг','кардио','сердц','холестерин'],
   endo: ['ттг','т4','эндокрин','гормон','щитовид'],
@@ -362,6 +445,9 @@ function guessSpecialty(filename){
   const f = filename.toLowerCase();
   for(const [key, words] of Object.entries(KEYWORD_MAP)){
     if(words.some(w => f.includes(w))) return key;
+  }
+  for(const cs of (STATE.customSpecialties||[])){
+    if(f.includes(cs.name.toLowerCase())) return cs.key;
   }
   return 'general';
 }
@@ -379,8 +465,14 @@ let STATE = loadStore() || {
     { id:'a3', specialty:'Терапевт', doctor:'Мария Дмитриевна К.', meta:'Диспансеризация', date:'2026-08-19', time:'14:00', reminder:false },
   ],
   settings: { notifications:false, panicMode:'quiet', breathe:false },
-  notifiedIds: []
+  notifiedIds: [],
+  customSpecialties: [],
+  customIndicators: [],
+  indicatorPoints: {}
 };
+if(!STATE.customSpecialties) STATE.customSpecialties = [];
+if(!STATE.customIndicators) STATE.customIndicators = [];
+if(!STATE.indicatorPoints) STATE.indicatorPoints = {};
 function daysAgoISO(n){ const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
 saveStore();
 
@@ -396,19 +488,27 @@ function showPane(name){
 // ================= Documents =================
 function specCounts(){
   const counts = {};
-  Object.keys(SPECIALTIES_META).forEach(k => counts[k]=0);
+  Object.keys(getAllSpecialties()).forEach(k => counts[k]=0);
   STATE.docs.forEach(d => { counts[d.specialty] = (counts[d.specialty]||0)+1; });
   return counts;
 }
 function renderFolders(){
+  const all = getAllSpecialties();
   const counts = specCounts();
-  document.getElementById('folderGrid').innerHTML = Object.entries(SPECIALTIES_META).map(([key,s]) => `
-    <div class="folder" id="folder-${key}" style="background:${s.bg};">
-      <div class="ficon" style="background:rgba(255,255,255,0.08); color:${s.fg};">${ICONS[key]}</div>
-      <div class="fname" style="color:${s.fg};">${s.name}</div>
+  const tiles = Object.entries(all).map(([key,s]) => `
+    <div class="folder" id="folder-${key}" style="background:${specBg(s)};">
+      <div class="ficon" style="background:rgba(255,255,255,0.08); color:${specFg(s)};">${specIconFor(key,s)}</div>
+      <div class="fname" style="color:${specFg(s)};">${escapeHtml(s.name)}</div>
       <div class="fcount">${counts[key]||0} документов</div>
     </div>
   `).join('');
+  const addTile = `
+    <div class="folder folder-add" onclick="openNewSpecialty()">
+      <div class="ficon" style="background:rgba(255,255,255,0.08); color:var(--ink-soft);">${PLUS_ICON}</div>
+      <div class="fname" style="color:var(--ink-soft);">Новый раздел</div>
+      <div class="fcount">Добавить врача</div>
+    </div>`;
+  document.getElementById('folderGrid').innerHTML = tiles + addTile;
 }
 function formatWhen(iso){
   const d = new Date(iso+'T00:00:00');
@@ -422,19 +522,20 @@ function formatWhen(iso){
   return d.toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
 }
 function renderRecents(){
+  const all = getAllSpecialties();
   const sorted = [...STATE.docs].sort((a,b)=> b.date.localeCompare(a.date));
   const list = document.getElementById('recentList');
-  if(sorted.length===0){ list.innerHTML = '<div class="empty-note">Пока пусто. Загрузите первый документ выше.</div>'; return; }
+  if(sorted.length===0){ list.innerHTML = '<div class="empty-note">'+pickRandom(DOCS_EMPTY_LINES)+'</div>'; return; }
   list.innerHTML = sorted.slice(0,12).map(d => {
-    const s = SPECIALTIES_META[d.specialty];
+    const s = all[d.specialty] || all['general'];
     const thumb = d.thumb
       ? `<img src="${d.thumb}" alt="">`
-      : ICONS[d.specialty];
+      : specIconFor(d.specialty, s);
     return `<div class="recent-item">
-      <div class="recent-thumb" style="background:${s.bg}; color:${s.fg};">${thumb}</div>
+      <div class="recent-thumb" style="background:${specBg(s)}; color:${specFg(s)};">${thumb}</div>
       <div style="flex:1; min-width:0;">
         <div class="recent-name">${escapeHtml(d.name)}</div>
-        <div class="recent-meta">${s.name} · ${formatWhen(d.date)}</div>
+        <div class="recent-meta">${escapeHtml(s.name)} · ${formatWhen(d.date)}</div>
       </div>
       <div class="recent-del" onclick="deleteDoc('${d.id}')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -443,6 +544,46 @@ function renderRecents(){
   }).join('');
 }
 function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ================= Ironic copy =================
+function pickRandom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+const HOME_GREET_LINES = [
+  'Сегодня всё под контролем. Пока что.',
+  'Пульс в норме. Мысли — как получится.',
+  'Ничего страшного не произошло. Формально.',
+  'Всё хорошо. Можно перепроверить, если хочется.'
+];
+const TRENDS_GREET_LINES = [
+  'Один результат — случайность. Несколько — уже тенденция.',
+  'График вам не соврёт. Ну почти.',
+  'Смотрим не на цифру, а на то, куда она идёт.'
+];
+const SCHED_GREET_LINES = [
+  'Приёмы и напоминания. Паника — по плану, не спонтанно.',
+  'Ничего не забудется. Мы проследим — в хорошем смысле.',
+  'Порядок в расписании — маленькая победа над тревогой.'
+];
+const SETTINGS_GREET_LINES = [
+  'Тонкая настройка тревожности.',
+  'Здесь вы главный. Ну, почти.',
+  'Настройки для тех, кто любит всё контролировать.'
+];
+const DOCS_EMPTY_LINES = [
+  'Пока пусто. Наслаждайтесь тишиной, пока можете.',
+  'Ни одного документа — и, кажется, это нормально.',
+  'Пусто. Первый повод для архива ещё впереди.'
+];
+const SCHED_EMPTY_LINES = [
+  'Приёмов пока нет. Даже как-то подозрительно.',
+  'Расписание пустое. Наконец-то можно выдохнуть.',
+  'Ничего не запланировано — воспользуйтесь моментом спокойствия.'
+];
+function renderIronicGreets(){
+  document.getElementById('homeGreetSub').textContent = pickRandom(HOME_GREET_LINES);
+  document.getElementById('trendsGreetSub').textContent = pickRandom(TRENDS_GREET_LINES);
+  document.getElementById('schedGreetSub').textContent = pickRandom(SCHED_GREET_LINES);
+  document.getElementById('settingsGreetSub').textContent = pickRandom(SETTINGS_GREET_LINES);
+}
 function deleteDoc(id){
   STATE.docs = STATE.docs.filter(d => d.id!==id);
   saveStore(); renderFolders(); renderRecents();
@@ -479,10 +620,11 @@ async function handleFile(event){
   const thumb = await resizeImage(file, 140, 0.6);
   pendingUpload = { name:file.name, size:file.size, thumb };
   const guess = guessSpecialty(file.name);
+  const all = getAllSpecialties();
   document.getElementById('uploadFileName').textContent = file.name + ' · ' + Math.round(file.size/1024) + ' КБ';
-  document.getElementById('uploadChips').innerHTML = Object.entries(SPECIALTIES_META).map(([key,s]) => `
-    <div class="modal-chip ${key===guess?'active':''}" data-key="${key}" style="${key===guess?`color:${s.fg};`:''}" onclick="selectUploadChip(this)">
-      <span class="dot" style="width:7px;height:7px;border-radius:50%;background:${s.fg};"></span>${s.name}
+  document.getElementById('uploadChips').innerHTML = Object.entries(all).map(([key,s]) => `
+    <div class="modal-chip ${key===guess?'active':''}" data-key="${key}" style="${key===guess?`color:${specFg(s)};`:''}" onclick="selectUploadChip(this)">
+      <span class="dot" style="width:7px;height:7px;border-radius:50%;background:${specFg(s)};"></span>${escapeHtml(s.name)}
     </div>
   `).join('');
   pendingUpload.specialty = guess;
@@ -501,7 +643,8 @@ function confirmUpload(){
   renderFolders(); renderRecents();
   const folderEl = document.getElementById('folder-'+pendingUpload.specialty);
   if(folderEl){ folderEl.classList.add('pulse'); setTimeout(()=>folderEl.classList.remove('pulse'), 800); }
-  showToast('«'+pendingUpload.name+'» → '+SPECIALTIES_META[pendingUpload.specialty].name);
+  const specName = (getAllSpecialties()[pendingUpload.specialty]||{}).name || 'раздел';
+  showToast('«'+pendingUpload.name+'» → '+specName);
   document.getElementById('uploadModalBackdrop').classList.remove('show');
   pendingUpload = null;
 }
@@ -510,23 +653,73 @@ function cancelUpload(){
   pendingUpload = null;
 }
 
-// ================= Trends (demo data) =================
-const INDICATORS = {
-  ttg: { name:'ТТГ', unit:'мЕд/л', color:'#C9FF5E', range:[0.4,4.0],
-    data:[{date:'янв 25',value:5.6},{date:'мар 25',value:4.7},{date:'июн 25',value:3.4},{date:'окт 25',value:2.7},{date:'янв 26',value:2.2},{date:'июл 26',value:2.0}] },
-  chol: { name:'Холестерин', unit:'ммоль/л', color:'#FF63D3', range:[3.0,5.2],
-    data:[{date:'фев 25',value:5.1},{date:'май 25',value:5.4},{date:'авг 25',value:5.3},{date:'ноя 25',value:5.0},{date:'июл 26',value:4.8}] },
-  glucose: { name:'Глюкоза', unit:'ммоль/л', color:'#4CE0F2', range:[3.9,5.6],
-    data:[{date:'мар 25',value:5.1},{date:'июн 25',value:5.3},{date:'сен 25',value:5.2},{date:'янв 26',value:5.0},{date:'июл 26',value:4.9}] },
-  vitd: { name:'Витамин D', unit:'нг/мл', color:'#A78BFA', range:[30,100],
-    data:[{date:'янв 25',value:18},{date:'апр 25',value:24},{date:'июл 25',value:33},{date:'окт 25',value:29},{date:'янв 26',value:36},{date:'июл 26',value:41}] }
+// ---- Custom specialties ----
+let selectedNewColor = CUSTOM_PALETTE[0];
+function openNewSpecialty(){
+  document.getElementById('newSpecName').value = '';
+  selectedNewColor = CUSTOM_PALETTE[Math.floor(Math.random()*CUSTOM_PALETTE.length)];
+  renderColorRow();
+  document.getElementById('newSpecModalBackdrop').classList.add('show');
+}
+function closeNewSpecialty(){
+  document.getElementById('newSpecModalBackdrop').classList.remove('show');
+}
+function renderColorRow(){
+  document.getElementById('colorRow').innerHTML = CUSTOM_PALETTE.map(c => `
+    <div class="color-swatch ${c===selectedNewColor?'active':''}" style="background:${c}; color:${c};" onclick="pickNewColor('${c}')"></div>
+  `).join('');
+}
+function pickNewColor(c){ selectedNewColor = c; renderColorRow(); }
+function confirmNewSpecialty(){
+  const name = document.getElementById('newSpecName').value.trim();
+  if(!name){ showToast('Введите название раздела'); return; }
+  STATE.customSpecialties = STATE.customSpecialties || [];
+  const key = 'custom_' + Date.now();
+  STATE.customSpecialties.push({ key, name, color: selectedNewColor });
+  saveStore();
+  renderFolders(); renderRecents(); renderCustomSpecList();
+  closeNewSpecialty();
+  showToast('Раздел «'+name+'» добавлен');
+}
+function deleteCustomSpecialty(key){
+  if(!confirm('Удалить раздел? Документы в нём не пропадут — просто переедут в «Общие анализы».')) return;
+  STATE.customSpecialties = (STATE.customSpecialties||[]).filter(cs => cs.key !== key);
+  STATE.docs.forEach(d => { if(d.specialty === key) d.specialty = 'general'; });
+  saveStore();
+  renderFolders(); renderRecents(); renderCustomSpecList();
+  showToast('Раздел удалён');
+}
+
+// ================= Trends =================
+const BUILTIN_INDICATORS = {
+  ttg: { name:'ТТГ', unit:'мЕд/л', color:'#C9FF5E', range:[0.4,4.0], data:[] },
+  chol: { name:'Холестерин', unit:'ммоль/л', color:'#FF63D3', range:[3.0,5.2], data:[] },
+  glucose: { name:'Глюкоза', unit:'ммоль/л', color:'#4CE0F2', range:[3.9,5.6], data:[] },
+  vitd: { name:'Витамин D', unit:'нг/мл', color:'#A78BFA', range:[30,100], data:[] }
 };
+const RU_MONTHS_SHORT = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+function isoToLabel(iso){ const d = new Date(iso+'T00:00:00'); return RU_MONTHS_SHORT[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2); }
+
+function getAllIndicators(){
+  const merged = {};
+  Object.entries(BUILTIN_INDICATORS).forEach(([key, ind]) => {
+    merged[key] = { ...ind, data: [...ind.data, ...(STATE.indicatorPoints[key]||[])] };
+  });
+  (STATE.customIndicators||[]).forEach(ci => {
+    merged[ci.key] = { name:ci.name, unit:ci.unit, color:ci.color, range:ci.range, custom:true, data: (STATE.indicatorPoints[ci.key]||[]) };
+  });
+  return merged;
+}
+
 let activeIndicator = 'ttg';
 function renderChips(){
-  document.getElementById('chipRow').innerHTML = Object.entries(INDICATORS).map(([key,ind]) => `
+  const all = getAllIndicators();
+  const chips = Object.entries(all).map(([key,ind]) => `
     <div class="chip ${key===activeIndicator?'active':''}" onclick="selectIndicator('${key}')" style="${key===activeIndicator?`border-color:${ind.color}; box-shadow:0 0 14px ${ind.color}33;`:''}">
-      <span class="dot" style="background:${ind.color}; box-shadow:0 0 5px ${ind.color};"></span>${ind.name}
+      <span class="dot" style="background:${ind.color}; box-shadow:0 0 5px ${ind.color};"></span>${escapeHtml(ind.name)}
     </div>`).join('');
+  const addChip = `<div class="chip chip-add" onclick="openNewIndicator()">${PLUS_ICON} Свой показатель</div>`;
+  document.getElementById('chipRow').innerHTML = chips + addChip;
 }
 function selectIndicator(key){ activeIndicator = key; renderChips(); renderChart(); }
 function trendDescription(ind){
@@ -541,16 +734,28 @@ function trendDescription(ind){
   return 'Немного ниже нормы — обсудим на приёме';
 }
 function renderChart(){
-  const ind = INDICATORS[activeIndicator];
+  const ind = getAllIndicators()[activeIndicator];
   const svg = document.getElementById('trendChart');
+  const emptyState = document.getElementById('trendEmpty');
+  const [lo,hi] = ind.range;
+
+  if(!ind.data || ind.data.length === 0){
+    svg.style.display = 'none';
+    document.getElementById('trendPoints').innerHTML = '';
+    emptyState.style.display = 'block';
+    document.getElementById('trendSummary').innerHTML = `<div class="trend-value" style="color:${ind.color}; font-size:18px;">${escapeHtml(ind.name)}</div><div class="trend-note">Норма: ${lo}–${hi} ${escapeHtml(ind.unit)}</div>`;
+    return;
+  }
+  svg.style.display = 'block';
+  emptyState.style.display = 'none';
+
   const W=320, H=150, padL=8, padR=8, padT=10, padB=18;
   const plotW=W-padL-padR, plotH=H-padT-padB;
   const vals = ind.data.map(d=>d.value);
-  const [lo,hi] = ind.range;
   const dMin=Math.min(...vals,lo), dMax=Math.max(...vals,hi);
   const span=(dMax-dMin)||1, yPad=span*0.2;
   const yMin=dMin-yPad, yMax=dMax+yPad;
-  const xFor = i => padL + (i/(ind.data.length-1))*plotW;
+  const xFor = i => ind.data.length>1 ? padL + (i/(ind.data.length-1))*plotW : padL+plotW/2;
   const yFor = v => padT + plotH - ((v-yMin)/(yMax-yMin))*plotH;
   const bandY1=yFor(hi), bandY2=yFor(lo);
   let grid='';
@@ -564,8 +769,94 @@ function renderChart(){
     <path d="${pathD}" fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px ${ind.color}88);"/>
     ${points}${lastLabel}`;
   const last = ind.data[ind.data.length-1];
-  document.getElementById('trendSummary').innerHTML = `<div class="trend-value" style="color:${ind.color};">${last.value} <span class="trend-unit">${ind.unit}</span></div><div class="trend-note">${trendDescription(ind)}</div>`;
+  document.getElementById('trendSummary').innerHTML = `<div class="trend-value" style="color:${ind.color};">${last.value} <span class="trend-unit">${escapeHtml(ind.unit)}</span></div><div class="trend-note">${trendDescription(ind)}</div>`;
   document.getElementById('trendPoints').innerHTML = ind.data.map(d=>`<div class="tp">${d.date} · <b>${d.value}</b></div>`).join('');
+}
+
+// ---- Add a new value to the active indicator ----
+function openAddValue(){
+  document.getElementById('valDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('valNumber').value = '';
+  const ind = getAllIndicators()[activeIndicator];
+  document.getElementById('addValueTitle').textContent = 'Новое значение · ' + ind.name;
+  document.getElementById('valUnit').textContent = ind.unit;
+  document.getElementById('addValueModalBackdrop').classList.add('show');
+}
+function closeAddValue(){ document.getElementById('addValueModalBackdrop').classList.remove('show'); }
+function confirmAddValue(){
+  const dateVal = document.getElementById('valDate').value;
+  const num = parseFloat(document.getElementById('valNumber').value);
+  if(!dateVal || isNaN(num)){ showToast('Заполните дату и значение'); return; }
+  STATE.indicatorPoints[activeIndicator] = STATE.indicatorPoints[activeIndicator] || [];
+  STATE.indicatorPoints[activeIndicator].push({ date: isoToLabel(dateVal), value: num });
+  saveStore();
+  renderChart();
+  closeAddValue();
+  showToast('Значение добавлено');
+}
+
+// ---- Create a brand new indicator ----
+let selectedIndicatorColor = CUSTOM_PALETTE[0];
+function openNewIndicator(){
+  document.getElementById('indName').value = '';
+  document.getElementById('indUnit').value = '';
+  document.getElementById('indLo').value = '';
+  document.getElementById('indHi').value = '';
+  selectedIndicatorColor = CUSTOM_PALETTE[Math.floor(Math.random()*CUSTOM_PALETTE.length)];
+  renderIndicatorColorRow();
+  document.getElementById('newIndicatorModalBackdrop').classList.add('show');
+}
+function closeNewIndicator(){ document.getElementById('newIndicatorModalBackdrop').classList.remove('show'); }
+function renderIndicatorColorRow(){
+  document.getElementById('indColorRow').innerHTML = CUSTOM_PALETTE.map(c => `
+    <div class="color-swatch ${c===selectedIndicatorColor?'active':''}" style="background:${c}; color:${c};" onclick="pickIndicatorColor('${c}')"></div>
+  `).join('');
+}
+function pickIndicatorColor(c){ selectedIndicatorColor = c; renderIndicatorColorRow(); }
+function confirmNewIndicator(){
+  const name = document.getElementById('indName').value.trim();
+  const unit = document.getElementById('indUnit').value.trim() || '—';
+  const lo = parseFloat(document.getElementById('indLo').value);
+  const hi = parseFloat(document.getElementById('indHi').value);
+  if(!name){ showToast('Введите название показателя'); return; }
+  if(isNaN(lo) || isNaN(hi) || lo>=hi){ showToast('Проверьте границы нормы'); return; }
+  const key = 'ind_' + Date.now();
+  STATE.customIndicators = STATE.customIndicators || [];
+  STATE.customIndicators.push({ key, name, unit, range:[lo,hi], color: selectedIndicatorColor });
+  saveStore();
+  activeIndicator = key;
+  renderChips(); renderChart(); renderIndicatorSettingsList();
+  closeNewIndicator();
+  showToast('Показатель «'+name+'» добавлен');
+}
+function deleteCustomIndicator(key){
+  if(!confirm('Удалить показатель вместе со всеми внесёнными значениями?')) return;
+  STATE.customIndicators = (STATE.customIndicators||[]).filter(ci => ci.key !== key);
+  delete STATE.indicatorPoints[key];
+  if(activeIndicator === key) activeIndicator = 'ttg';
+  saveStore();
+  renderChips(); renderChart(); renderIndicatorSettingsList();
+  showToast('Показатель удалён');
+}
+function renderIndicatorSettingsList(){
+  const list = document.getElementById('customIndicatorList');
+  if(!list) return;
+  const customs = STATE.customIndicators || [];
+  if(customs.length === 0){
+    list.innerHTML = '<div class="empty-note">Пока нет своих показателей — заведите на вкладке «Динамика», если ТТГ и холестерина вам недостаточно.</div>';
+    return;
+  }
+  list.innerHTML = customs.map(ci => `
+    <div class="set-item">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="width:14px;height:14px;border-radius:50%;background:${ci.color}; flex-shrink:0; display:inline-block; box-shadow:0 0 8px ${ci.color}88;"></span>
+        <div class="st">${escapeHtml(ci.name)}</div>
+      </div>
+      <div class="recent-del" onclick="deleteCustomIndicator('${ci.key}')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  `).join('');
 }
 
 // ================= Schedule =================
@@ -573,7 +864,7 @@ const MONTHS = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','
 function renderSchedule(){
   const sorted = [...STATE.appointments].sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
   const list = document.getElementById('schedList');
-  if(sorted.length===0){ list.innerHTML = '<div class="empty-note">Приёмов пока нет — добавьте через «+».</div>'; return; }
+  if(sorted.length===0){ list.innerHTML = '<div class="empty-note">'+pickRandom(SCHED_EMPTY_LINES)+'</div>'; return; }
   list.innerHTML = sorted.map(a => {
     const d = new Date(a.date+'T00:00:00');
     return `<div class="sched-item">
@@ -633,11 +924,32 @@ function renderSettings(){
   document.getElementById('breatheToggle').classList.toggle('on', !!STATE.settings.breathe);
   document.querySelectorAll('#panicModeSeg .seg-opt').forEach(o => o.classList.toggle('active', o.dataset.val === STATE.settings.panicMode));
   updateNotifUI();
+  renderCustomSpecList();
+  renderIndicatorSettingsList();
+}
+function renderCustomSpecList(){
+  const list = document.getElementById('customSpecList');
+  const customs = STATE.customSpecialties || [];
+  if(customs.length === 0){
+    list.innerHTML = '<div class="empty-note">Пока нет своих разделов — если среди врачей есть кто-то особенный, заведите на вкладке «Документы».</div>';
+    return;
+  }
+  list.innerHTML = customs.map(cs => `
+    <div class="set-item">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="width:14px;height:14px;border-radius:50%;background:${cs.color}; flex-shrink:0; display:inline-block; box-shadow:0 0 8px ${cs.color}88;"></span>
+        <div class="st">${escapeHtml(cs.name)}</div>
+      </div>
+      <div class="recent-del" onclick="deleteCustomSpecialty('${cs.key}')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  `).join('');
 }
 function updateNotifUI(){
   const granted = STATE.settings.notifications && ('Notification' in window) && Notification.permission === 'granted';
   document.getElementById('notifToggle').classList.toggle('on', granted);
-  document.getElementById('notifStatus').textContent = granted ? 'Включены — напомним о приёмах' : 'Пока выключены';
+  document.getElementById('notifStatus').textContent = granted ? 'Включены — успеете попаниковать по плану' : 'Пока выключены';
   document.getElementById('bellDot').classList.toggle('show', !granted);
 }
 async function toggleNotifications(){
@@ -717,6 +1029,7 @@ if('serviceWorker' in navigator){
 }
 
 // ================= Init =================
+renderIronicGreets();
 renderFolders();
 renderRecents();
 renderChips();
