@@ -33,6 +33,16 @@
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
+  body.theme-light{
+    --bg: #F5F2FA;
+    --surface: rgba(35,20,70,0.045);
+    --surface-strong: rgba(35,20,70,0.075);
+    --line: rgba(35,20,70,0.10);
+    --line-strong: rgba(35,20,70,0.18);
+    --ink: #221C36;
+    --ink-soft: #5B527A;
+    --ink-dim: #8A81A6;
+  }
   * { box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
   html, body{ height:100%; overscroll-behavior:none; }
   body{
@@ -43,6 +53,13 @@
       #050410;
     color: var(--ink); font-family:'Inter', sans-serif; -webkit-font-smoothing:antialiased;
     display:flex; flex-direction:column; min-height:100dvh; overflow:hidden;
+    transition: background .25s ease, color .25s ease;
+  }
+  body.theme-light{
+    background:
+      radial-gradient(ellipse 700px 500px at 20% 0%, rgba(124,92,252,0.10), transparent 60%),
+      radial-gradient(ellipse 600px 400px at 100% 30%, rgba(255,99,211,0.08), transparent 55%),
+      #F5F2FA;
   }
   .display{ font-family:'Space Grotesk', sans-serif; }
   .mono{ font-family:'JetBrains Mono', monospace; }
@@ -99,6 +116,23 @@
   }
   .upload-card .t1{ font-size:14px; font-weight:600; margin-bottom:2px; }
   .upload-card .t2{ font-size:11.5px; color:var(--ink-dim); }
+  .upload-row{ display:flex; gap:10px; align-items:stretch; margin-bottom:22px; }
+  .search-input{
+    width:100%; padding:10px 13px; border-radius:11px; border:1px solid var(--line-strong);
+    background: var(--surface); color:var(--ink); font-family:'Inter',sans-serif; font-size:13px;
+    margin-bottom:10px;
+  }
+  .search-input::placeholder{ color: var(--ink-dim); }
+  .filter-chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600;
+    background: var(--surface-strong); border:1px solid var(--line-strong); border-radius:100px;
+    padding:3px 9px; cursor:pointer; color:var(--ink-soft); text-transform:none; letter-spacing:normal;
+  }
+  .camera-btn{
+    width:52px; flex-shrink:0; border-radius:18px; background:var(--surface); border:1px dashed var(--line-strong);
+    display:flex; align-items:center; justify-content:center; color:var(--ink-soft); cursor:pointer;
+  }
+  .camera-btn:active{ background: rgba(255,255,255,0.06); }
 
   .sec-title{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-dim); margin: 22px 0 10px; display:flex; justify-content:space-between; align-items:center; }
 
@@ -116,9 +150,16 @@
   .color-swatch{ width:32px; height:32px; border-radius:50%; cursor:pointer; border:2px solid transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15); }
   .color-swatch.active{ border-color:#fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 0 14px currentColor; }
 
-  .recent-item{ display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid var(--line); }
+  .recent-item{ display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid var(--line); cursor:pointer; }
   .recent-item:last-child{ border-bottom:none; }
   .recent-thumb{ width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
+  /* Neon accent colors are tuned for the dark theme; on light backgrounds, force
+     these specific text/icon elements to use --ink so they stay readable. The
+     accent color is still visible via the tinted circle/tile background behind them. */
+  body.theme-light .fname{ color: var(--ink) !important; }
+  body.theme-light .trend-value{ color: var(--ink) !important; }
+  body.theme-light .recent-thumb{ color: var(--ink); }
+  body.theme-light .ficon{ color: var(--ink) !important; }
   .recent-thumb img{ width:100%; height:100%; object-fit:cover; }
   .recent-name{ font-size:13px; font-weight:600; margin-bottom:2px; }
   .recent-meta{ font-size:11px; color:var(--ink-dim); }
@@ -155,7 +196,7 @@
   .sched-date{ text-align:center; min-width:44px; padding:7px 3px; border-radius:9px; background: rgba(167,139,250,0.12); border:1px solid var(--c-neuro-line); flex-shrink:0; }
   .sched-date .d{ font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; color:var(--violet); line-height:1; }
   .sched-date .m{ font-size:9px; color:var(--ink-soft); text-transform:uppercase; }
-  .sched-body{ flex:1; min-width:0; }
+  .sched-body{ flex:1; min-width:0; cursor:pointer; }
   .sched-doc{ font-size:13px; font-weight:600; margin-bottom:1px; }
   .sched-meta{ font-size:11px; color:var(--ink-dim); }
   .sched-time{ font-size:11px; color:var(--ink-soft); font-family:'JetBrains Mono',monospace; margin-right:2px; }
@@ -199,26 +240,51 @@
   .tab.active .ind{ opacity:1; }
   .ind{ width:4px; height:4px; border-radius:50%; background: var(--violet); opacity:0; margin-top:-2px; box-shadow:0 0 6px var(--violet); }
 
-  .toast{ position:fixed; bottom: calc(90px + var(--safe-bottom)); left:50%; transform: translateX(-50%) translateY(10px); background: rgba(18,15,38,0.96); border:1px solid var(--c-neuro-line); color:var(--ink); padding:10px 16px; border-radius:11px; font-size:12.5px; opacity:0; pointer-events:none; transition: all .3s ease; z-index:90; box-shadow: 0 0 24px rgba(124,92,252,0.35); max-width:82%; text-align:center; }
+  .toast{ position:fixed; bottom: calc(90px + var(--safe-bottom)); left:50%; transform: translateX(-50%) translateY(10px); background: rgba(18,15,38,0.96); border:1px solid var(--c-neuro-line); color:#F1EEFC; padding:10px 16px; border-radius:11px; font-size:12.5px; opacity:0; pointer-events:none; transition: opacity .3s ease, transform .3s ease; z-index:90; box-shadow: 0 0 24px rgba(124,92,252,0.35); max-width:82%; text-align:center; }
   .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  .summary-preview{
+    max-height: 40vh; overflow-y:auto; border:1px solid var(--line-strong); border-radius:12px;
+    padding:12px 14px; margin-bottom:14px; font-size:13px; background: rgba(255,255,255,0.02);
+  }
+  .summary-preview h1{ font-size:15px; margin:0 0 4px; font-family:'Space Grotesk',sans-serif; }
+  .summary-preview .psub{ font-size:11px; color:var(--ink-dim); margin:0 0 12px; }
+  .summary-preview h2{ font-size:12.5px; margin:14px 0 6px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; }
+  .summary-preview ul{ margin:0; padding-left:18px; }
+  .summary-preview li{ margin-bottom:5px; line-height:1.4; }
+
+  #printArea{ display:none; }
+  @media print{
+    body > *:not(#printArea){ display:none !important; }
+    #printArea{ display:block !important; background:#fff; color:#111; padding:24px; font-family:Arial,sans-serif; }
+    #printArea h1{ font-size:20px; margin:0 0 4px; }
+    #printArea .psub{ font-size:12px; color:#555; margin:0 0 18px; }
+    #printArea h2{ font-size:14px; margin:18px 0 8px; border-bottom:1px solid #ccc; padding-bottom:4px; }
+    #printArea ul{ padding-left:20px; }
+    #printArea li{ margin-bottom:6px; }
+  }
 </style>
 </head>
 <body>
 
 <div class="app-header">
   <div class="logo"><div class="logo-mark">П</div> Паника <span class="logo-sub">по расписанию</span></div>
-  <div class="bell" id="bellBtn" onclick="showPane('settings')"><div class="dot" id="bellDot"></div>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="#F1EEFC" stroke-width="1.6"/><path d="M13.7 21a2 2 0 01-3.4 0" stroke="#F1EEFC" stroke-width="1.6"/></svg>
+  <div class="bell" id="bellBtn" onclick="showPane('settings')" role="button" aria-label="Настройки"><div class="dot" id="bellDot"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.6"/><path d="M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.6"/></svg>
   </div>
 </div>
 
 <div class="install-banner" id="iosBanner">
   <span>Чтобы установить: нажмите <b>«Поделиться»</b> внизу браузера → <b>«На экран “Домой”»</b></span>
-  <button class="close" onclick="document.getElementById('iosBanner').classList.remove('show')">✕</button>
+  <button class="close" onclick="document.getElementById('iosBanner').classList.remove('show')" aria-label="Закрыть подсказку">✕</button>
 </div>
 <div class="install-banner" id="androidBanner">
   <span>Приложение можно <b>установить</b> на телефон</span>
   <button onclick="installPWA()">Установить</button>
+</div>
+<div class="install-banner" id="updateBanner">
+  <span>Доступна <b>новая версия</b> приложения</span>
+  <button onclick="applyUpdate()">Обновить</button>
 </div>
 
 <div class="content">
@@ -227,15 +293,25 @@
     <div class="greet"><h1>Привет 👋</h1><p id="homeGreetSub">Сегодня всё под контролем. Пока что.</p></div>
 
     <input type="file" id="fileInput" accept="image/*,application/pdf" style="display:none" onchange="handleFile(event)">
-    <div class="upload-card" onclick="document.getElementById('fileInput').click()">
-      <div class="upload-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4v12M6 10l6-6 6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 18v1a2 2 0 002 2h12a2 2 0 002-2v-1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div>
-      <div><div class="t1">Добавить документ</div><div class="t2">Разложим по врачам сами, вам не придётся выбирать</div></div>
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)">
+    <div class="upload-row">
+      <div class="upload-card" style="flex:1; margin-bottom:0;" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4v12M6 10l6-6 6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 18v1a2 2 0 002 2h12a2 2 0 002-2v-1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div><div class="t1">Добавить документ</div><div class="t2">Разложим по врачам сами, вам не придётся выбирать</div></div>
+      </div>
+      <div class="camera-btn" onclick="document.getElementById('cameraInput').click()" title="Сфотографировать" role="button" aria-label="Сфотографировать документ">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 8a2 2 0 012-2h1.5l1-2h7l1 2H18a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" stroke="currentColor" stroke-width="1.7"/></svg>
+      </div>
     </div>
 
     <div class="sec-title">Разделы по врачам</div>
     <div class="folder-grid" id="folderGrid"></div>
 
-    <div class="sec-title">Последние загрузки</div>
+    <div class="sec-title">
+      <span>Последние загрузки</span>
+      <span id="docFilterChip" style="display:none;"></span>
+    </div>
+    <input type="text" id="docSearch" class="search-input" placeholder="Поиск по названию или заметке" aria-label="Поиск по документам" oninput="renderRecents()">
     <div id="recentList"></div>
   </div>
 
@@ -265,9 +341,18 @@
   <div class="screen-pane" id="pane-settings">
     <div class="greet"><h1>Настройки</h1><p id="settingsGreetSub">Тонкая настройка тревожности.</p></div>
 
+    <div class="install-banner" id="storageWarning" style="margin:0 0 12px;"></div>
+
     <div class="set-item">
       <div><div class="st">Уведомления о приёмах</div><div class="ss" id="notifStatus">Пока выключены</div></div>
-      <div class="toggle" id="notifToggle" onclick="toggleNotifications()"><div class="knob"></div></div>
+      <div class="toggle" id="notifToggle" onclick="toggleNotifications()" role="switch" aria-label="Уведомления о приёмах"><div class="knob"></div></div>
+    </div>
+    <div class="set-item">
+      <div><div class="st">Тема</div><div class="ss">Тёмная — с неоном, светлая — потише</div></div>
+      <div class="seg" id="themeSeg">
+        <div class="seg-opt" data-val="dark" onclick="setTheme(this)">Тёмная</div>
+        <div class="seg-opt" data-val="light" onclick="setTheme(this)">Светлая</div>
+      </div>
     </div>
     <div class="set-item">
       <div><div class="st">Режим паники</div><div class="ss">Как показывать формулировки в анализах</div></div>
@@ -278,7 +363,7 @@
     </div>
     <div class="set-item">
       <div><div class="st">Напоминать дышать</div><div class="ss">Раз в день, ни с того ни с сего</div></div>
-      <div class="toggle" id="breatheToggle" onclick="this.classList.toggle('on'); saveSettingsUI();"><div class="knob"></div></div>
+      <div class="toggle" id="breatheToggle" onclick="this.classList.toggle('on'); saveSettingsUI();" role="switch" aria-label="Напоминать дышать"><div class="knob"></div></div>
     </div>
 
     <div class="sec-title" style="margin-top:26px;">Свои разделы</div>
@@ -286,6 +371,16 @@
 
     <div class="sec-title" style="margin-top:26px;">Свои показатели</div>
     <div id="customIndicatorList"></div>
+
+    <div class="sec-title" style="margin-top:26px;">Сводка для врача</div>
+    <div class="trend-disclaimer" style="margin-bottom:10px;">Компактный список документов и последних значений — удобно распечатать или переслать перед приёмом.</div>
+    <button class="btn-outline" style="margin-top:0;" onclick="openDoctorSummary()">Собрать сводку</button>
+
+    <div class="sec-title" style="margin-top:26px;">Резервная копия</div>
+    <div class="trend-disclaimer" style="margin-bottom:10px;">Сохраните файл с копией всех данных — пригодится, если очистите браузер или перейдёте на новый телефон.</div>
+    <button class="btn-outline" style="margin-top:0;" onclick="exportBackup()">Экспортировать данные</button>
+    <input type="file" id="importFileInput" accept="application/json" style="display:none" onchange="importBackup(event)">
+    <button class="btn-outline" onclick="document.getElementById('importFileInput').click()">Импортировать из файла</button>
 
     <div class="sec-title" style="margin-top:26px;">Где живут ваши данные</div>
     <div class="trend-disclaimer" style="margin-bottom:10px;">Всё хранится локально на этом устройстве, в этом браузере. Ничего не отправляется на сервер — а значит, при смене телефона или очистке данных браузера всё исчезнет. Для надёжного хранения в будущем понадобится облако.</div>
@@ -295,7 +390,7 @@
 
 </div>
 
-<div class="fab" id="fab" onclick="openAddAppointment()">
+<div class="fab" id="fab" onclick="openAddAppointment()" role="button" aria-label="Добавить приём">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="white" stroke-width="2.3" stroke-linecap="round"/></svg>
 </div>
 
@@ -324,6 +419,7 @@
     <h3>К какому разделу отнести?</h3>
     <div class="sub" id="uploadFileName">файл.pdf</div>
     <div class="modal-chips" id="uploadChips"></div>
+    <div class="field"><label>Заметка (необязательно)</label><input type="text" id="uploadNote" placeholder="Например: повторить через 3 месяца" maxlength="80"></div>
     <button class="btn-sm" onclick="confirmUpload()">Сохранить</button>
     <button class="btn-outline" onclick="cancelUpload()">Отмена</button>
   </div>
@@ -332,7 +428,7 @@
 <!-- New specialty modal -->
 <div class="modal-backdrop" id="newSpecModalBackdrop">
   <div class="modal">
-    <h3>Новый раздел</h3>
+    <h3 id="newSpecModalTitle">Новый раздел</h3>
     <div class="sub">Например: Офтальмолог, Дерматолог, ЛОР — тот самый врач, который наверняка скоро понадобится</div>
     <div class="field"><label>Название</label><input type="text" id="newSpecName" placeholder="Название специальности" maxlength="28"></div>
     <div class="field"><label>Цвет раздела</label><div class="color-row" id="colorRow"></div></div>
@@ -356,7 +452,7 @@
 <!-- New indicator modal -->
 <div class="modal-backdrop" id="newIndicatorModalBackdrop">
   <div class="modal">
-    <h3>Свой показатель</h3>
+    <h3 id="newIndicatorModalTitle">Свой показатель</h3>
     <div class="sub">Ещё один показатель, за которым можно последить. Мы не осуждаем — железо, B12, СОЭ, что угодно</div>
     <div class="field"><label>Название</label><input type="text" id="indName" placeholder="Например, Железо" maxlength="28"></div>
     <div class="field"><label>Единица измерения</label><input type="text" id="indUnit" placeholder="Например, мкмоль/л" maxlength="12"></div>
@@ -370,25 +466,69 @@
   </div>
 </div>
 
+<!-- Document viewer modal -->
+<div class="modal-backdrop" id="viewerModalBackdrop" onclick="if(event.target===this) closeViewer()">
+  <div class="modal" style="text-align:center;">
+    <div id="viewerImageWrap"></div>
+    <h3 id="viewerTitle" style="margin-top:12px;"></h3>
+    <div class="sub" id="viewerMeta"></div>
+    <div class="sub" id="viewerNote"></div>
+    <button class="btn-outline" onclick="closeViewer()">Закрыть</button>
+  </div>
+</div>
+
+<!-- Doctor summary modal -->
+<div class="modal-backdrop" id="summaryModalBackdrop">
+  <div class="modal">
+    <h3>Сводка для врача</h3>
+    <div class="field"><label>Раздел</label>
+      <select id="summarySpec" onchange="updateSummaryPreview()"></select>
+    </div>
+    <div class="summary-preview" id="summaryPreview"></div>
+    <button class="btn-sm" onclick="shareSummary()">Поделиться / скопировать</button>
+    <button class="btn-outline" onclick="printSummary()">Распечатать</button>
+    <button class="btn-outline" onclick="closeDoctorSummary()">Закрыть</button>
+  </div>
+</div>
+
+<!-- Appointment prep checklist modal -->
+<div class="modal-backdrop" id="apptPrepModalBackdrop">
+  <div class="modal">
+    <h3>Что взять с собой</h3>
+    <div class="sub" id="apptPrepSub"></div>
+    <div id="apptPrepList"></div>
+    <button class="btn-outline" onclick="closeApptPrep()">Закрыть</button>
+  </div>
+</div>
+
 <!-- Add appointment modal -->
 <div class="modal-backdrop" id="apptModalBackdrop">
   <div class="modal">
     <h3>Новый приём</h3>
     <div class="sub">Ещё один повод понервничать заранее — но хотя бы по плану</div>
     <div class="field"><label>Специальность</label>
-      <select id="fSpec">
-        <option>Терапевт</option><option>Кардиолог</option><option>Эндокринолог</option>
-        <option>Невролог</option><option>Гастроэнтеролог</option>
-      </select>
+      <select id="fSpec"></select>
     </div>
+    <div class="field"><label>Врач (необязательно)</label><input type="text" id="fDoctor" placeholder="Например, Анна Петровна В." maxlength="60"></div>
     <div class="field"><label>Дата</label><input type="date" id="fDate"></div>
     <div class="field"><label>Время</label><input type="time" id="fTime" value="10:00"></div>
+    <div class="field"><label>Повторять</label>
+      <select id="fRepeat">
+        <option value="0">Не повторять</option>
+        <option value="1">Каждый месяц</option>
+        <option value="3">Раз в 3 месяца</option>
+        <option value="6">Раз в 6 месяцев</option>
+        <option value="12">Раз в год</option>
+      </select>
+    </div>
     <button class="btn-sm" onclick="addAppointment()">Добавить</button>
     <button class="btn-outline" onclick="closeAddAppointment()">Отмена</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div id="printArea"></div>
 
 <script>
 // ================= Storage helpers =================
@@ -443,11 +583,11 @@ const KEYWORD_MAP = {
 };
 function guessSpecialty(filename){
   const f = filename.toLowerCase();
-  for(const [key, words] of Object.entries(KEYWORD_MAP)){
-    if(words.some(w => f.includes(w))) return key;
-  }
   for(const cs of (STATE.customSpecialties||[])){
     if(f.includes(cs.name.toLowerCase())) return cs.key;
+  }
+  for(const [key, words] of Object.entries(KEYWORD_MAP)){
+    if(words.some(w => f.includes(w))) return key;
   }
   return 'general';
 }
@@ -464,12 +604,20 @@ let STATE = loadStore() || {
     { id:'a2', specialty:'Эндокринолог', doctor:'Игорь Львович С.', meta:'Контроль ТТГ', date:'2026-08-03', time:'09:15', reminder:true },
     { id:'a3', specialty:'Терапевт', doctor:'Мария Дмитриевна К.', meta:'Диспансеризация', date:'2026-08-19', time:'14:00', reminder:false },
   ],
-  settings: { notifications:false, panicMode:'quiet', breathe:false },
+  settings: { notifications:false, panicMode:'quiet', breathe:false, theme:'dark' },
   notifiedIds: [],
   customSpecialties: [],
   customIndicators: [],
   indicatorPoints: {}
 };
+if(!STATE.docs) STATE.docs = [];
+if(!STATE.appointments) STATE.appointments = [];
+if(!STATE.settings) STATE.settings = {};
+if(typeof STATE.settings.notifications !== 'boolean') STATE.settings.notifications = false;
+if(!STATE.settings.panicMode) STATE.settings.panicMode = 'quiet';
+if(typeof STATE.settings.breathe !== 'boolean') STATE.settings.breathe = false;
+if(!STATE.settings.theme) STATE.settings.theme = 'dark';
+if(!STATE.notifiedIds) STATE.notifiedIds = [];
 if(!STATE.customSpecialties) STATE.customSpecialties = [];
 if(!STATE.customIndicators) STATE.customIndicators = [];
 if(!STATE.indicatorPoints) STATE.indicatorPoints = {};
@@ -496,14 +644,14 @@ function renderFolders(){
   const all = getAllSpecialties();
   const counts = specCounts();
   const tiles = Object.entries(all).map(([key,s]) => `
-    <div class="folder" id="folder-${key}" style="background:${specBg(s)};">
+    <div class="folder" id="folder-${key}" style="background:${specBg(s)}; ${docFilterSpecialty===key ? 'box-shadow:0 0 0 2px '+specFg(s)+';' : ''}" onclick="filterDocsBySpecialty('${key}')">
       <div class="ficon" style="background:rgba(255,255,255,0.08); color:${specFg(s)};">${specIconFor(key,s)}</div>
       <div class="fname" style="color:${specFg(s)};">${escapeHtml(s.name)}</div>
       <div class="fcount">${counts[key]||0} документов</div>
     </div>
   `).join('');
   const addTile = `
-    <div class="folder folder-add" onclick="openNewSpecialty()">
+    <div class="folder folder-add" onclick="event.stopPropagation(); openNewSpecialty()">
       <div class="ficon" style="background:rgba(255,255,255,0.08); color:var(--ink-soft);">${PLUS_ICON}</div>
       <div class="fname" style="color:var(--ink-soft);">Новый раздел</div>
       <div class="fcount">Добавить врача</div>
@@ -521,28 +669,71 @@ function formatWhen(iso){
   if(weeks<5) return weeks+' нед. назад';
   return d.toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
 }
+let docFilterSpecialty = null;
+function filterDocsBySpecialty(key){
+  docFilterSpecialty = (docFilterSpecialty === key) ? null : key;
+  renderFolders();
+  renderRecents();
+}
+function clearDocFilter(){ docFilterSpecialty = null; renderFolders(); renderRecents(); }
 function renderRecents(){
   const all = getAllSpecialties();
-  const sorted = [...STATE.docs].sort((a,b)=> b.date.localeCompare(a.date));
+  const query = (document.getElementById('docSearch').value || '').trim().toLowerCase();
+  let filtered = [...STATE.docs];
+  if(docFilterSpecialty) filtered = filtered.filter(d => d.specialty === docFilterSpecialty);
+  if(query) filtered = filtered.filter(d => d.name.toLowerCase().includes(query) || (d.note||'').toLowerCase().includes(query));
+  const sorted = filtered.sort((a,b)=> b.date.localeCompare(a.date));
+
+  const chip = document.getElementById('docFilterChip');
+  if(docFilterSpecialty && all[docFilterSpecialty]){
+    chip.style.display = 'inline-flex';
+    chip.innerHTML = `<span class="filter-chip" onclick="clearDocFilter()">${escapeHtml(all[docFilterSpecialty].name)} ✕</span>`;
+  } else {
+    chip.style.display = 'none';
+    chip.innerHTML = '';
+  }
+
   const list = document.getElementById('recentList');
-  if(sorted.length===0){ list.innerHTML = '<div class="empty-note">'+pickRandom(DOCS_EMPTY_LINES)+'</div>'; return; }
-  list.innerHTML = sorted.slice(0,12).map(d => {
+  if(STATE.docs.length===0){ list.innerHTML = '<div class="empty-note">'+pickRandom(DOCS_EMPTY_LINES)+'</div>'; return; }
+  if(sorted.length===0){ list.innerHTML = '<div class="empty-note">Ничего не нашлось. Попробуйте другой запрос или снимите фильтр.</div>'; return; }
+  list.innerHTML = sorted.slice(0,30).map(d => {
     const s = all[d.specialty] || all['general'];
     const thumb = d.thumb
       ? `<img src="${d.thumb}" alt="">`
       : specIconFor(d.specialty, s);
-    return `<div class="recent-item">
+    const metaLine = escapeHtml(s.name) + ' · ' + formatWhen(d.date) + (d.note ? ' · 📝' : '');
+    return `<div class="recent-item" onclick="openViewer('${d.id}')">
       <div class="recent-thumb" style="background:${specBg(s)}; color:${specFg(s)};">${thumb}</div>
       <div style="flex:1; min-width:0;">
         <div class="recent-name">${escapeHtml(d.name)}</div>
-        <div class="recent-meta">${escapeHtml(s.name)} · ${formatWhen(d.date)}</div>
+        <div class="recent-meta">${metaLine}</div>
       </div>
-      <div class="recent-del" onclick="deleteDoc('${d.id}')">
+      <div class="recent-del" onclick="event.stopPropagation(); deleteDoc('${d.id}')" aria-label="Удалить документ">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </div>
     </div>`;
   }).join('');
 }
+function openViewer(id){
+  const d = STATE.docs.find(x=>x.id===id);
+  if(!d) return;
+  const all = getAllSpecialties();
+  const s = all[d.specialty] || all['general'];
+  const wrap = document.getElementById('viewerImageWrap');
+  if(d.thumb){
+    wrap.innerHTML = `<img src="${d.thumb}" alt="" style="width:100%; border-radius:14px; max-height:50vh; object-fit:contain; background:rgba(255,255,255,0.03);">`;
+  } else {
+    wrap.innerHTML = `<div style="width:100%; padding:40px 0; border-radius:14px; background:${specBg(s)};">
+      <div style="width:56px; height:56px; margin:0 auto; border-radius:16px; background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; color:${specFg(s)};">${specIconFor(d.specialty,s)}</div>
+      <div style="font-size:11.5px; color:var(--ink-dim); margin-top:10px;">Предпросмотр недоступен для этого типа файла</div>
+    </div>`;
+  }
+  document.getElementById('viewerTitle').textContent = d.name;
+  document.getElementById('viewerMeta').textContent = escapeHtml(s.name) + ' · ' + formatWhen(d.date);
+  document.getElementById('viewerNote').textContent = d.note ? '📝 ' + d.note : '';
+  document.getElementById('viewerModalBackdrop').classList.add('show');
+}
+function closeViewer(){ document.getElementById('viewerModalBackdrop').classList.remove('show'); }
 function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 // ================= Ironic copy =================
@@ -585,6 +776,7 @@ function renderIronicGreets(){
   document.getElementById('settingsGreetSub').textContent = pickRandom(SETTINGS_GREET_LINES);
 }
 function deleteDoc(id){
+  if(!confirm('Удалить этот документ?')) return;
   STATE.docs = STATE.docs.filter(d => d.id!==id);
   saveStore(); renderFolders(); renderRecents();
   showToast('Документ удалён');
@@ -628,6 +820,7 @@ async function handleFile(event){
     </div>
   `).join('');
   pendingUpload.specialty = guess;
+  document.getElementById('uploadNote').value = '';
   document.getElementById('uploadModalBackdrop').classList.add('show');
 }
 function selectUploadChip(el){
@@ -638,7 +831,8 @@ function selectUploadChip(el){
 function confirmUpload(){
   if(!pendingUpload) return;
   const id = 'd'+Date.now();
-  STATE.docs.unshift({ id, name: pendingUpload.name, specialty: pendingUpload.specialty, date: new Date().toISOString().slice(0,10), size: pendingUpload.size, thumb: pendingUpload.thumb });
+  const note = document.getElementById('uploadNote').value.trim();
+  STATE.docs.unshift({ id, name: pendingUpload.name, specialty: pendingUpload.specialty, date: new Date().toISOString().slice(0,10), size: pendingUpload.size, thumb: pendingUpload.thumb, note: note || null });
   saveStore();
   renderFolders(); renderRecents();
   const folderEl = document.getElementById('folder-'+pendingUpload.specialty);
@@ -655,14 +849,28 @@ function cancelUpload(){
 
 // ---- Custom specialties ----
 let selectedNewColor = CUSTOM_PALETTE[0];
+let editingSpecKey = null;
 function openNewSpecialty(){
+  editingSpecKey = null;
+  document.getElementById('newSpecModalTitle').textContent = 'Новый раздел';
   document.getElementById('newSpecName').value = '';
   selectedNewColor = CUSTOM_PALETTE[Math.floor(Math.random()*CUSTOM_PALETTE.length)];
   renderColorRow();
   document.getElementById('newSpecModalBackdrop').classList.add('show');
 }
+function openEditSpecialty(key){
+  const cs = (STATE.customSpecialties||[]).find(c => c.key === key);
+  if(!cs) return;
+  editingSpecKey = key;
+  document.getElementById('newSpecModalTitle').textContent = 'Изменить раздел';
+  document.getElementById('newSpecName').value = cs.name;
+  selectedNewColor = cs.color;
+  renderColorRow();
+  document.getElementById('newSpecModalBackdrop').classList.add('show');
+}
 function closeNewSpecialty(){
   document.getElementById('newSpecModalBackdrop').classList.remove('show');
+  editingSpecKey = null;
 }
 function renderColorRow(){
   document.getElementById('colorRow').innerHTML = CUSTOM_PALETTE.map(c => `
@@ -674,6 +882,16 @@ function confirmNewSpecialty(){
   const name = document.getElementById('newSpecName').value.trim();
   if(!name){ showToast('Введите название раздела'); return; }
   STATE.customSpecialties = STATE.customSpecialties || [];
+  if(editingSpecKey){
+    const cs = STATE.customSpecialties.find(c => c.key === editingSpecKey);
+    if(cs){ cs.name = name; cs.color = selectedNewColor; }
+    editingSpecKey = null;
+    saveStore();
+    renderFolders(); renderRecents(); renderCustomSpecList();
+    closeNewSpecialty();
+    showToast('Раздел обновлён');
+    return;
+  }
   const key = 'custom_' + Date.now();
   STATE.customSpecialties.push({ key, name, color: selectedNewColor });
   saveStore();
@@ -703,10 +921,14 @@ function isoToLabel(iso){ const d = new Date(iso+'T00:00:00'); return RU_MONTHS_
 function getAllIndicators(){
   const merged = {};
   Object.entries(BUILTIN_INDICATORS).forEach(([key, ind]) => {
-    merged[key] = { ...ind, data: [...ind.data, ...(STATE.indicatorPoints[key]||[])] };
+    const data = [...ind.data, ...(STATE.indicatorPoints[key]||[])];
+    data.sort((a,b) => (a.iso||'').localeCompare(b.iso||''));
+    merged[key] = { ...ind, data };
   });
   (STATE.customIndicators||[]).forEach(ci => {
-    merged[ci.key] = { name:ci.name, unit:ci.unit, color:ci.color, range:ci.range, custom:true, data: (STATE.indicatorPoints[ci.key]||[]) };
+    const data = [...(STATE.indicatorPoints[ci.key]||[])];
+    data.sort((a,b) => (a.iso||'').localeCompare(b.iso||''));
+    merged[ci.key] = { name:ci.name, unit:ci.unit, color:ci.color, range:ci.range, custom:true, data };
   });
   return merged;
 }
@@ -788,7 +1010,7 @@ function confirmAddValue(){
   const num = parseFloat(document.getElementById('valNumber').value);
   if(!dateVal || isNaN(num)){ showToast('Заполните дату и значение'); return; }
   STATE.indicatorPoints[activeIndicator] = STATE.indicatorPoints[activeIndicator] || [];
-  STATE.indicatorPoints[activeIndicator].push({ date: isoToLabel(dateVal), value: num });
+  STATE.indicatorPoints[activeIndicator].push({ date: isoToLabel(dateVal), iso: dateVal, value: num });
   saveStore();
   renderChart();
   closeAddValue();
@@ -797,7 +1019,10 @@ function confirmAddValue(){
 
 // ---- Create a brand new indicator ----
 let selectedIndicatorColor = CUSTOM_PALETTE[0];
+let editingIndicatorKey = null;
 function openNewIndicator(){
+  editingIndicatorKey = null;
+  document.getElementById('newIndicatorModalTitle').textContent = 'Свой показатель';
   document.getElementById('indName').value = '';
   document.getElementById('indUnit').value = '';
   document.getElementById('indLo').value = '';
@@ -806,7 +1031,20 @@ function openNewIndicator(){
   renderIndicatorColorRow();
   document.getElementById('newIndicatorModalBackdrop').classList.add('show');
 }
-function closeNewIndicator(){ document.getElementById('newIndicatorModalBackdrop').classList.remove('show'); }
+function openEditIndicator(key){
+  const ci = (STATE.customIndicators||[]).find(c => c.key === key);
+  if(!ci) return;
+  editingIndicatorKey = key;
+  document.getElementById('newIndicatorModalTitle').textContent = 'Изменить показатель';
+  document.getElementById('indName').value = ci.name;
+  document.getElementById('indUnit').value = ci.unit;
+  document.getElementById('indLo').value = ci.range[0];
+  document.getElementById('indHi').value = ci.range[1];
+  selectedIndicatorColor = ci.color;
+  renderIndicatorColorRow();
+  document.getElementById('newIndicatorModalBackdrop').classList.add('show');
+}
+function closeNewIndicator(){ document.getElementById('newIndicatorModalBackdrop').classList.remove('show'); editingIndicatorKey = null; }
 function renderIndicatorColorRow(){
   document.getElementById('indColorRow').innerHTML = CUSTOM_PALETTE.map(c => `
     <div class="color-swatch ${c===selectedIndicatorColor?'active':''}" style="background:${c}; color:${c};" onclick="pickIndicatorColor('${c}')"></div>
@@ -820,6 +1058,16 @@ function confirmNewIndicator(){
   const hi = parseFloat(document.getElementById('indHi').value);
   if(!name){ showToast('Введите название показателя'); return; }
   if(isNaN(lo) || isNaN(hi) || lo>=hi){ showToast('Проверьте границы нормы'); return; }
+  if(editingIndicatorKey){
+    const ci = (STATE.customIndicators||[]).find(c => c.key === editingIndicatorKey);
+    if(ci){ ci.name=name; ci.unit=unit; ci.range=[lo,hi]; ci.color=selectedIndicatorColor; }
+    editingIndicatorKey = null;
+    saveStore();
+    renderChips(); renderChart(); renderIndicatorSettingsList();
+    closeNewIndicator();
+    showToast('Показатель обновлён');
+    return;
+  }
   const key = 'ind_' + Date.now();
   STATE.customIndicators = STATE.customIndicators || [];
   STATE.customIndicators.push({ key, name, unit, range:[lo,hi], color: selectedIndicatorColor });
@@ -852,8 +1100,13 @@ function renderIndicatorSettingsList(){
         <span style="width:14px;height:14px;border-radius:50%;background:${ci.color}; flex-shrink:0; display:inline-block; box-shadow:0 0 8px ${ci.color}88;"></span>
         <div class="st">${escapeHtml(ci.name)}</div>
       </div>
-      <div class="recent-del" onclick="deleteCustomIndicator('${ci.key}')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <div style="display:flex; gap:2px;">
+        <div class="recent-del" onclick="openEditIndicator('${ci.key}')" aria-label="Изменить показатель">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="recent-del" onclick="deleteCustomIndicator('${ci.key}')" aria-label="Удалить показатель">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </div>
       </div>
     </div>
   `).join('');
@@ -861,26 +1114,47 @@ function renderIndicatorSettingsList(){
 
 // ================= Schedule =================
 const MONTHS = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
-function renderSchedule(){
-  const sorted = [...STATE.appointments].sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
-  const list = document.getElementById('schedList');
-  if(sorted.length===0){ list.innerHTML = '<div class="empty-note">'+pickRandom(SCHED_EMPTY_LINES)+'</div>'; return; }
-  list.innerHTML = sorted.map(a => {
-    const d = new Date(a.date+'T00:00:00');
-    return `<div class="sched-item">
+function schedItemHtml(a){
+  const d = new Date(a.date+'T00:00:00');
+  return `<div class="sched-item">
       <div class="sched-date"><div class="d">${String(d.getDate()).padStart(2,'0')}</div><div class="m">${MONTHS[d.getMonth()]}</div></div>
-      <div class="sched-body">
+      <div class="sched-body" onclick="openApptPrep('${a.id}')">
         <div class="sched-doc">${escapeHtml(a.specialty)} · ${escapeHtml(a.doctor)}</div>
         <div class="sched-meta">${escapeHtml(a.meta)}</div>
       </div>
       <div class="sched-time">${a.time}</div>
-      <div class="toggle ${a.reminder?'on':''}" onclick="toggleReminder('${a.id}')"><div class="knob"></div></div>
-      <div class="sched-del" onclick="deleteAppointment('${a.id}')">
+      <div class="toggle ${a.reminder?'on':''}" onclick="toggleReminder('${a.id}')" aria-label="Напоминание"><div class="knob"></div></div>
+      <div class="sched-del" onclick="deleteAppointment('${a.id}')" aria-label="Удалить приём">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </div>
     </div>`;
-  }).join('');
 }
+let showPastAppointments = false;
+function renderSchedule(){
+  const nowKey = new Date().toISOString().slice(0,10) + new Date().toTimeString().slice(0,5);
+  const sorted = [...STATE.appointments].sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
+  const upcoming = sorted.filter(a => (a.date+a.time) >= nowKey);
+  const past = sorted.filter(a => (a.date+a.time) < nowKey).reverse();
+  const list = document.getElementById('schedList');
+
+  if(sorted.length===0){ list.innerHTML = '<div class="empty-note">'+pickRandom(SCHED_EMPTY_LINES)+'</div>'; return; }
+
+  let html = '';
+  if(upcoming.length === 0){
+    html += '<div class="empty-note">Предстоящих приёмов нет. Можно выдохнуть — пока что.</div>';
+  } else {
+    html += upcoming.map(schedItemHtml).join('');
+  }
+  if(past.length > 0){
+    html += `<div class="sec-title" style="margin-top:22px; cursor:pointer;" onclick="togglePastAppointments()">
+      <span>Прошедшие (${past.length})</span>
+      <span style="font-size:11px; color:var(--ink-soft);">${showPastAppointments ? 'Скрыть ▲' : 'Показать ▼'}</span>
+    </div>`;
+    if(showPastAppointments){ html += past.map(schedItemHtml).join(''); }
+  }
+  list.innerHTML = html;
+}
+function togglePastAppointments(){ showPastAppointments = !showPastAppointments; renderSchedule(); }
 function toggleReminder(id){
   const a = STATE.appointments.find(x=>x.id===id);
   if(!a) return;
@@ -889,24 +1163,138 @@ function toggleReminder(id){
   showToast(a.reminder ? 'Напоминание включено' : 'Напоминание выключено');
 }
 function deleteAppointment(id){
+  if(!confirm('Удалить этот приём из расписания?')) return;
   STATE.appointments = STATE.appointments.filter(a=>a.id!==id);
   saveStore(); renderSchedule();
   showToast('Приём удалён');
 }
+// ================= Doctor summary =================
+function openDoctorSummary(){
+  const all = getAllSpecialties();
+  const opts = ['<option value="all">Все разделы</option>']
+    .concat(Object.entries(all).map(([k,s]) => `<option value="${k}">${escapeHtml(s.name)}</option>`));
+  document.getElementById('summarySpec').innerHTML = opts.join('');
+  updateSummaryPreview();
+  document.getElementById('summaryModalBackdrop').classList.add('show');
+}
+function closeDoctorSummary(){ document.getElementById('summaryModalBackdrop').classList.remove('show'); }
+function updateSummaryPreview(){
+  const specKey = document.getElementById('summarySpec').value;
+  document.getElementById('summaryPreview').innerHTML = buildSummaryHtml(specKey);
+}
+function buildSummaryHtml(specKey){
+  const all = getAllSpecialties();
+  const docs = STATE.docs
+    .filter(d => specKey === 'all' || d.specialty === specKey)
+    .sort((a,b) => b.date.localeCompare(a.date));
+  const inds = Object.entries(getAllIndicators()).filter(([k,ind]) => ind.data.length > 0);
+  const specName = specKey === 'all' ? 'Все разделы' : ((all[specKey] && all[specKey].name) || '—');
+
+  let html = `<h1>Сводка — ${escapeHtml(specName)}</h1><p class="psub">Сформировано ${new Date().toLocaleDateString('ru-RU')}</p>`;
+  html += `<h2>Документы (${docs.length})</h2>`;
+  html += docs.length === 0
+    ? '<p>Нет документов в этом разделе.</p>'
+    : '<ul>' + docs.map(d => `<li><b>${escapeHtml(d.name)}</b> — ${formatWhen(d.date)}${d.note ? ' · ' + escapeHtml(d.note) : ''}</li>`).join('') + '</ul>';
+
+  html += `<h2>Показатели</h2>`;
+  html += inds.length === 0
+    ? '<p>Пока нет внесённых значений.</p>'
+    : '<ul>' + inds.map(([k,ind]) => {
+        const last = ind.data[ind.data.length-1];
+        return `<li><b>${escapeHtml(ind.name)}</b>: ${last.value} ${escapeHtml(ind.unit)} (${last.date}), норма ${ind.range[0]}–${ind.range[1]}</li>`;
+      }).join('') + '</ul>';
+  return html;
+}
+function buildSummaryText(specKey){
+  const all = getAllSpecialties();
+  const docs = STATE.docs
+    .filter(d => specKey === 'all' || d.specialty === specKey)
+    .sort((a,b) => b.date.localeCompare(a.date));
+  const inds = Object.entries(getAllIndicators()).filter(([k,ind]) => ind.data.length > 0);
+  const specName = specKey === 'all' ? 'Все разделы' : ((all[specKey] && all[specKey].name) || '—');
+
+  let lines = [`Сводка — ${specName}`, `Сформировано ${new Date().toLocaleDateString('ru-RU')}`, '', `Документы (${docs.length}):`];
+  lines = lines.concat(docs.length === 0
+    ? ['— нет документов']
+    : docs.map(d => `— ${d.name} (${formatWhen(d.date)})${d.note ? ', ' + d.note : ''}`));
+  lines.push('', 'Показатели:');
+  lines = lines.concat(inds.length === 0
+    ? ['— пока нет значений']
+    : inds.map(([k,ind]) => {
+        const last = ind.data[ind.data.length-1];
+        return `— ${ind.name}: ${last.value} ${ind.unit} (${last.date}), норма ${ind.range[0]}–${ind.range[1]}`;
+      }));
+  return lines.join('\n');
+}
+async function shareSummary(){
+  const specKey = document.getElementById('summarySpec').value;
+  const text = buildSummaryText(specKey);
+  if(navigator.share){
+    try{ await navigator.share({ title:'Сводка — Паника по расписанию', text }); }
+    catch(e){ /* user cancelled share sheet, nothing to do */ }
+    return;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{ await navigator.clipboard.writeText(text); showToast('Скопировано в буфер обмена'); return; }
+    catch(e){}
+  }
+  showToast('Не удалось поделиться на этом устройстве');
+}
+function printSummary(){
+  const specKey = document.getElementById('summarySpec').value;
+  document.getElementById('printArea').innerHTML = buildSummaryHtml(specKey);
+  window.print();
+}
+function openApptPrep(id){
+  const a = STATE.appointments.find(x=>x.id===id);
+  if(!a) return;
+  const all = getAllSpecialties();
+  const matchKey = Object.entries(all).find(([k,s]) => s.name === a.specialty);
+  const relevantDocs = matchKey
+    ? STATE.docs.filter(d => d.specialty === matchKey[0]).sort((x,y)=> y.date.localeCompare(x.date)).slice(0,8)
+    : [];
+  document.getElementById('apptPrepSub').textContent = escapeHtml(a.specialty) + ' · ' + escapeHtml(a.doctor) + ' · ' + a.date.split('-').reverse().join('.');
+  const list = document.getElementById('apptPrepList');
+  if(relevantDocs.length === 0){
+    list.innerHTML = '<div class="empty-note">Пока нет сохранённых документов по этому разделу — но идти всё равно можно.</div>';
+  } else {
+    list.innerHTML = relevantDocs.map(d => `
+      <div class="set-item" style="cursor:default;">
+        <div class="st">${escapeHtml(d.name)}</div>
+        <div class="ss">${formatWhen(d.date)}</div>
+      </div>
+    `).join('');
+  }
+  document.getElementById('apptPrepModalBackdrop').classList.add('show');
+}
+function closeApptPrep(){ document.getElementById('apptPrepModalBackdrop').classList.remove('show'); }
 function openAddAppointment(){
   document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('fDoctor').value = '';
+  document.getElementById('fRepeat').value = '0';
+  const all = getAllSpecialties();
+  document.getElementById('fSpec').innerHTML = Object.values(all).map(s => `<option>${escapeHtml(s.name)}</option>`).join('');
   document.getElementById('apptModalBackdrop').classList.add('show');
 }
 function closeAddAppointment(){ document.getElementById('apptModalBackdrop').classList.remove('show'); }
 function addAppointment(){
   const specialty = document.getElementById('fSpec').value;
+  const doctor = document.getElementById('fDoctor').value.trim() || 'без имени';
   const dateVal = document.getElementById('fDate').value;
   const timeVal = document.getElementById('fTime').value || '10:00';
+  const repeatMonths = parseInt(document.getElementById('fRepeat').value, 10) || 0;
   if(!dateVal){ showToast('Укажите дату приёма'); return; }
-  STATE.appointments.push({ id:'a'+Date.now(), specialty, doctor:'новый приём', meta:'Добавлено вручную', date:dateVal, time:timeVal, reminder:true });
+  const occurrences = repeatMonths ? 6 : 1;
+  const meta = repeatMonths ? 'Повторяется раз в ' + repeatMonths + ' мес.' : 'Добавлено вручную';
+  for(let i=0; i<occurrences; i++){
+    const d = new Date(dateVal+'T00:00:00');
+    d.setMonth(d.getMonth() + repeatMonths*i);
+    const isoDate = d.toISOString().slice(0,10);
+    STATE.appointments.push({ id:'a'+Date.now()+'_'+i, specialty, doctor, meta, date:isoDate, time:timeVal, reminder:true });
+  }
   saveStore(); renderSchedule();
   closeAddAppointment();
-  showToast('Приём добавлен в расписание');
+  showToast(occurrences > 1 ? 'Добавлено ' + occurrences + ' приёмов' : 'Приём добавлен в расписание');
 }
 
 // ================= Settings =================
@@ -920,12 +1308,39 @@ function setPanicMode(el){
   STATE.settings.panicMode = el.dataset.val;
   saveStore();
 }
+function applyTheme(){
+  document.body.classList.toggle('theme-light', STATE.settings.theme === 'light');
+  document.querySelectorAll('#themeSeg .seg-opt').forEach(o => o.classList.toggle('active', o.dataset.val === STATE.settings.theme));
+}
+function setTheme(el){
+  STATE.settings.theme = el.dataset.val;
+  saveStore();
+  applyTheme();
+}
 function renderSettings(){
   document.getElementById('breatheToggle').classList.toggle('on', !!STATE.settings.breathe);
   document.querySelectorAll('#panicModeSeg .seg-opt').forEach(o => o.classList.toggle('active', o.dataset.val === STATE.settings.panicMode));
+  applyTheme();
   updateNotifUI();
   renderCustomSpecList();
   renderIndicatorSettingsList();
+  checkStorageQuota();
+}
+async function checkStorageQuota(){
+  const banner = document.getElementById('storageWarning');
+  if(!(navigator.storage && navigator.storage.estimate)){ banner.classList.remove('show'); return; }
+  try{
+    const { usage, quota } = await navigator.storage.estimate();
+    if(quota && usage / quota > 0.8){
+      const pct = Math.round(usage / quota * 100);
+      banner.innerHTML = `<span>Хранилище заполнено на <b>${pct}%</b>. Стоит сделать резервную копию.</span>`;
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+  }catch(e){
+    banner.classList.remove('show');
+  }
 }
 function renderCustomSpecList(){
   const list = document.getElementById('customSpecList');
@@ -940,8 +1355,13 @@ function renderCustomSpecList(){
         <span style="width:14px;height:14px;border-radius:50%;background:${cs.color}; flex-shrink:0; display:inline-block; box-shadow:0 0 8px ${cs.color}88;"></span>
         <div class="st">${escapeHtml(cs.name)}</div>
       </div>
-      <div class="recent-del" onclick="deleteCustomSpecialty('${cs.key}')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <div style="display:flex; gap:2px;">
+        <div class="recent-del" onclick="openEditSpecialty('${cs.key}')" aria-label="Изменить раздел">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="recent-del" onclick="deleteCustomSpecialty('${cs.key}')" aria-label="Удалить раздел">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </div>
       </div>
     </div>
   `).join('');
@@ -949,7 +1369,7 @@ function renderCustomSpecList(){
 function updateNotifUI(){
   const granted = STATE.settings.notifications && ('Notification' in window) && Notification.permission === 'granted';
   document.getElementById('notifToggle').classList.toggle('on', granted);
-  document.getElementById('notifStatus').textContent = granted ? 'Включены — успеете попаниковать по плану' : 'Пока выключены';
+  document.getElementById('notifStatus').textContent = granted ? 'Включены — напомним за день и за час' : 'Пока выключены';
   document.getElementById('bellDot').classList.toggle('show', !granted);
 }
 async function toggleNotifications(){
@@ -972,8 +1392,65 @@ function resetAllData(){
   localStorage.removeItem(STORE_KEY);
   location.reload();
 }
+function exportBackup(){
+  try{
+    const payload = { app:'panika-po-raspisaniyu', version:1, exportedAt: new Date().toISOString(), state: STATE };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'panika-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    showToast('Файл с копией сохранён');
+  }catch(e){
+    showToast('Не удалось создать файл резервной копии');
+  }
+}
+function importBackup(event){
+  const file = event.target.files[0];
+  event.target.value = '';
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const parsed = JSON.parse(e.target.result);
+      const incoming = parsed && parsed.state ? parsed.state : parsed;
+      if(!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.docs)){
+        showToast('Файл не похож на резервную копию');
+        return;
+      }
+      if(!confirm('Заменить текущие данные на устройстве содержимым файла? Текущие данные будут потеряны.')) return;
+      STATE = incoming;
+      if(!STATE.docs) STATE.docs = [];
+      if(!STATE.appointments) STATE.appointments = [];
+      if(!STATE.settings) STATE.settings = {};
+      if(typeof STATE.settings.notifications !== 'boolean') STATE.settings.notifications = false;
+      if(!STATE.settings.panicMode) STATE.settings.panicMode = 'quiet';
+      if(typeof STATE.settings.breathe !== 'boolean') STATE.settings.breathe = false;
+      if(!STATE.settings.theme) STATE.settings.theme = 'dark';
+      if(!STATE.notifiedIds) STATE.notifiedIds = [];
+      if(!STATE.customSpecialties) STATE.customSpecialties = [];
+      if(!STATE.customIndicators) STATE.customIndicators = [];
+      if(!STATE.indicatorPoints) STATE.indicatorPoints = {};
+      saveStore();
+      applyTheme();
+      renderFolders(); renderRecents(); renderChips(); renderChart(); renderSchedule(); renderSettings();
+      showToast('Данные восстановлены из файла');
+    }catch(err){
+      showToast('Не удалось прочитать файл');
+    }
+  };
+  reader.readAsText(file);
+}
 
 // ================= Reminder check (best-effort, app must be open) =================
+const REMINDER_TIERS = [
+  { fromMin: 23*60, toMin: 24*60, tag:'day',  title:'Завтра приём: ',   body: a => a.doctor + ' в ' + a.time + ' — ещё есть время подготовиться' },
+  { fromMin: 0,      toMin: 60,    tag:'hour', title:'Скоро приём: ',    body: a => a.doctor + ' в ' + a.time }
+];
 function checkReminders(){
   if(!(STATE.settings.notifications && 'Notification' in window && Notification.permission === 'granted')) return;
   const now = new Date();
@@ -981,12 +1458,14 @@ function checkReminders(){
     if(!a.reminder) return;
     const when = new Date(a.date+'T'+a.time+':00');
     const diffMin = (when - now) / 60000;
-    const notifKey = a.id + '_' + a.date;
-    if(diffMin > 0 && diffMin <= 60 && !STATE.notifiedIds.includes(notifKey)){
-      new Notification('Скоро приём: ' + a.specialty, { body: a.doctor + ' в ' + a.time, icon: 'icon-192.png' });
-      STATE.notifiedIds.push(notifKey);
-      saveStore();
-    }
+    REMINDER_TIERS.forEach(tier => {
+      const notifKey = a.id + '_' + a.date + '_' + tier.tag;
+      if(diffMin > tier.fromMin && diffMin <= tier.toMin && !STATE.notifiedIds.includes(notifKey)){
+        new Notification(tier.title + a.specialty, { body: tier.body(a), icon: 'icon-192.png' });
+        STATE.notifiedIds.push(notifKey);
+        saveStore();
+      }
+    });
   });
 }
 setInterval(checkReminders, 60000);
@@ -1022,13 +1501,41 @@ if(isIOS() && !isStandalone()){
 }
 
 // ================= Service worker =================
+let waitingWorker = null;
+function applyUpdate(){
+  if(waitingWorker){ waitingWorker.postMessage({ type:'SKIP_WAITING' }); }
+  document.getElementById('updateBanner').classList.remove('show');
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
+  setTimeout(()=>{ if(!reloaded){ reloaded = true; location.reload(); } }, 1500);
+}
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      if(reg.waiting){
+        waitingWorker = reg.waiting;
+        document.getElementById('updateBanner').classList.add('show');
+      }
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if(!nw) return;
+        nw.addEventListener('statechange', () => {
+          if(nw.state === 'installed' && navigator.serviceWorker.controller){
+            waitingWorker = nw;
+            document.getElementById('updateBanner').classList.add('show');
+          }
+        });
+      });
+    }).catch(()=>{});
   });
 }
 
 // ================= Init =================
+applyTheme();
 renderIronicGreets();
 renderFolders();
 renderRecents();
