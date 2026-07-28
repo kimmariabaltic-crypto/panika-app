@@ -1,4 +1,4 @@
-const CACHE_NAME = 'panika-cache-v1';
+const CACHE_NAME = 'panika-cache-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,15 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
-  self.skipWaiting();
+  // Do NOT skipWaiting automatically — wait for the page to ask (via the
+  // "Обновить" banner) so users aren't switched to a new version silently
+  // while using the app.
+});
+
+self.addEventListener('message', (event) => {
+  if(event.data && event.data.type === 'SKIP_WAITING'){
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
